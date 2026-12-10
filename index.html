@@ -382,17 +382,104 @@
         .sah-stop-glow { opacity: .45; }
       }
 
-      /* svg motif animations */
-      .radar-sweep { transform-origin: 60px 60px; animation: sweep 4.5s linear infinite; }
-      @keyframes sweep { to { transform: rotate(360deg); } }
-      .track-box { animation: trackmove 5s ease-in-out infinite; }
-      @keyframes trackmove { 0%,100% { transform: translate(0,0); } 30% { transform: translate(14px,-8px); } 60% { transform: translate(-10px,6px); } }
-      .bar-anim { transform-origin: bottom; transform-box: fill-box; animation: bargrow 2.6s ease-in-out infinite alternate; }
-      .bar-anim.d2 { animation-delay: .35s; } .bar-anim.d3 { animation-delay: .7s; }
-      @keyframes bargrow { from { transform: scaleY(.55); } to { transform: scaleY(1); } }
-      .sun-spin { transform-origin: 38px 34px; animation: sweep 14s linear infinite; }
-      .bell-ring { transform-origin: top center; transform-box: fill-box; animation: ring 3.4s ease-in-out infinite; }
-      @keyframes ring { 0%, 88%, 100% { transform: rotate(0); } 90% { transform: rotate(9deg); } 94% { transform: rotate(-7deg); } 97% { transform: rotate(4deg); } }
+      /* ---------- animated project-card scenes ---------- */
+      /* One inline-SVG scene per card, sized to the band. Every scene keeps
+         its artwork inside x 90-410 of the 500-wide viewBox, so a phone-width
+         card crops the empty margins instead of the drawing. Only transform,
+         opacity and stroke-dashoffset animate, and a scene pauses while its
+         card is off screen. Like the rest of the page's ambient motion, these
+         are not gated on prefers-reduced-motion: on some phones that setting
+         was freezing animation outright, which reads as broken. */
+      .fx-scene { position: absolute; inset: 0; z-index: 1; }
+      .fx-scene svg { display: block; width: 100%; height: 100%; }
+      .fx-scene.fx-idle * { animation-play-state: paused !important; }
+
+      /* Hesabaty — the bars grow, the trend line draws itself */
+      .hs-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: hsGrow 7s cubic-bezier(.3,.9,.2,1) infinite; }
+      .hs-b2 { animation-delay: .05s; } .hs-b3 { animation-delay: .1s; } .hs-b4 { animation-delay: .15s; }
+      .hs-b5 { animation-delay: .2s; } .hs-b6 { animation-delay: .25s; } .hs-b7 { animation-delay: .3s; }
+      @keyframes hsGrow { 0% { transform: scaleY(.06); } 22%, 82% { transform: scaleY(1); } 100% { transform: scaleY(.06); } }
+      .hs-trend { stroke-dasharray: 300; animation: hsDraw 7s ease-in-out infinite; }
+      @keyframes hsDraw { 0%, 6% { stroke-dashoffset: 300; } 46%, 82% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 300; } }
+      .hs-dot { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: hsDot 7s ease-in-out infinite; }
+      @keyframes hsDot { 0%, 42% { opacity: 0; transform: scale(.35); } 50%, 82% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.35); } }
+      /* The balance readout ticks up while the bars grow: the five values sit in
+         the same spot and hand over one to the next. No clipping strip, so no
+         glyph can ever be sliced by a window edge. */
+      .hs-balance { animation: hsBal 7s linear infinite; }
+      @keyframes hsBal { 0% { opacity: 0; } 4% { opacity: 1; } 82% { opacity: 1; } 90%, 100% { opacity: 0; } }
+      .hs-amt { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 19px; font-weight: 700; fill: var(--amber); letter-spacing: -.5px; opacity: 0; animation: 7s steps(1, end) infinite; }
+      .hs-a1 { animation-name: hsT1; } .hs-a2 { animation-name: hsT2; } .hs-a3 { animation-name: hsT3; }
+      .hs-a4 { animation-name: hsT4; } .hs-a5 { animation-name: hsT5; }
+      @keyframes hsT1 { 0% { opacity: 0; } 2% { opacity: 1; } 11%, 100% { opacity: 0; } }
+      @keyframes hsT2 { 0% { opacity: 0; } 11% { opacity: 1; } 20%, 100% { opacity: 0; } }
+      @keyframes hsT3 { 0% { opacity: 0; } 20% { opacity: 1; } 29%, 100% { opacity: 0; } }
+      @keyframes hsT4 { 0% { opacity: 0; } 29% { opacity: 1; } 38%, 100% { opacity: 0; } }
+      @keyframes hsT5 { 0% { opacity: 0; } 38% { opacity: 1; } 90%, 100% { opacity: 0; } }
+      .hs-coin { fill: var(--amber-bright); }
+      .hs-coin-ring { fill: none; stroke: #6b3300; stroke-opacity: .18; stroke-width: 1.2; }
+      /* Arabic families named explicitly: the generic fallback draws these two
+         letters badly on Linux, while these are the real thing on Android, iOS
+         and Windows. */
+      .hs-cur { font-family: "Noto Sans Arabic", "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif; font-size: 15px; font-weight: 800; fill: #6b3300; }
+
+      /* Church Services — the timetable fills in, a highlight crosses the day */
+      .cs-cell { opacity: .1; animation: csFill 6.5s ease-out infinite; }
+      .cs-c2 { animation-delay: .16s; } .cs-c3 { animation-delay: .32s; } .cs-c4 { animation-delay: .48s; }
+      .cs-c5 { animation-delay: .64s; } .cs-c6 { animation-delay: .8s; } .cs-c7 { animation-delay: .96s; }
+      .cs-c8 { animation-delay: 1.12s; } .cs-c9 { animation-delay: 1.28s; } .cs-c10 { animation-delay: 1.44s; }
+      .cs-c11 { animation-delay: 1.6s; } .cs-c12 { animation-delay: 1.76s; }
+      @keyframes csFill { 0% { opacity: .1; } 26% { opacity: .85; } 76% { opacity: .85; } 100% { opacity: .1; } }
+      .cs-sweep { animation: csSweep 6.5s cubic-bezier(.45,.05,.55,.95) infinite; }
+      @keyframes csSweep {
+        0% { transform: translateX(0); opacity: 0; }
+        10% { opacity: .3; }
+        80% { transform: translateX(222px); opacity: .3; }
+        90%, 100% { transform: translateX(222px); opacity: 0; }
+      }
+
+      /* Weather — the sun's rays turn, the cloud drifts, the rain falls */
+      .wf-rays { transform-origin: 128px 50px; animation: wfSpin 16s linear infinite; }
+      @keyframes wfSpin { to { transform: rotate(360deg); } }
+      .wf-cloud { animation: wfDrift 9s ease-in-out infinite alternate; }
+      @keyframes wfDrift { from { transform: translateX(-13px); } to { transform: translateX(15px); } }
+      .wf-drop { animation: wfFall 1.15s linear infinite; }
+      .wf-d2 { animation-delay: .18s; } .wf-d3 { animation-delay: .36s; } .wf-d4 { animation-delay: .54s; } .wf-d5 { animation-delay: .72s; }
+      @keyframes wfFall { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: .9; } 100% { transform: translateY(22px); opacity: 0; } }
+
+      /* NadFly — feed bubbles pop in one after another */
+      .nf-bubble { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: nfPop 6s cubic-bezier(.34,1.56,.64,1) infinite; }
+      .nf-b2 { animation-delay: .6s; } .nf-b3 { animation-delay: 1.2s; }
+      @keyframes nfPop {
+        0% { opacity: 0; transform: scale(.6) translateY(6px); }
+        14% { opacity: 1; transform: scale(1) translateY(0); }
+        72% { opacity: 1; transform: scale(1) translateY(0); }
+        86%, 100% { opacity: 0; transform: scale(.7) translateY(4px); }
+      }
+      .nf-heart { transform-box: fill-box; transform-origin: 50% 50%; animation: nfBeat 6s ease-in-out infinite; }
+      @keyframes nfBeat { 0%, 44% { transform: scale(.72); opacity: .5; } 51% { transform: scale(1.2); opacity: 1; } 58%, 74% { transform: scale(1); opacity: 1; } 86%, 100% { transform: scale(.72); opacity: .5; } }
+
+      /* Object Tracking — the box follows a moving target across the frame */
+      .ot-track { animation: otMove 9s cubic-bezier(.45,.05,.55,.95) infinite; }
+      @keyframes otMove {
+        0% { transform: translate(0, 0); }
+        22% { transform: translate(68px, -22px); }
+        45% { transform: translate(108px, 10px); }
+        66% { transform: translate(30px, 26px); }
+        86% { transform: translate(-104px, -6px); }
+        100% { transform: translate(0, 0); }
+      }
+      .ot-box { animation: otLock 9s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+      @keyframes otLock { 0%, 100% { transform: scale(1); opacity: 1; } 30% { transform: scale(1.12); opacity: .85; } 60% { transform: scale(1); opacity: 1; } }
+
+      /* Mine Detector — the sonar sweep turns, a detection ping expands */
+      .md-sweep { transform-origin: 250px 76px; animation: wfSpin 4s linear infinite; }
+      .md-blip { opacity: 0; animation: mdFlash 4s linear infinite; }
+      @keyframes mdFlash { 0% { opacity: 0; } 11% { opacity: 1; } 30% { opacity: .85; } 62% { opacity: .3; } 100% { opacity: 0; } }
+      .md-ping { transform-box: fill-box; transform-origin: 50% 50%; animation: mdPing 4s ease-out infinite; }
+      .md-p2 { animation-delay: .35s; }
+      @keyframes mdPing { 0%, 11% { transform: scale(.35); opacity: 0; } 18% { opacity: .85; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+
 
       /* ---------- skills ---------- */
       .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
@@ -678,16 +765,37 @@
             <article class="card reveal roomy" data-cat="flutter">
               <div class="card-visual cv-flutter">
                 <span class="badge"><span class="dot"></span>Live on Google Play</span>
-                <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                  <rect x="18" y="66" width="16" height="36" rx="3" fill="#0288d1" opacity=".45" class="bar-anim"/>
-                  <rect x="42" y="48" width="16" height="54" rx="3" fill="#0288d1" opacity=".7" class="bar-anim d2"/>
-                  <rect x="66" y="30" width="16" height="72" rx="3" fill="#0288d1" class="bar-anim d3"/>
-                  <path d="M22 40 L50 26 L72 32 L98 14" stroke="#b45309" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  <circle cx="98" cy="14" r="4.5" fill="#b45309"/>
-                  <path d="M14 104 H106" stroke="currentColor" stroke-width="2" opacity=".18" stroke-linecap="round"/>
-                </svg>
+                <div class="fx-scene" aria-hidden="true">
+                  <svg viewBox="0 0 500 148" preserveAspectRatio="xMidYMid slice" role="presentation" focusable="false">
+                    <g stroke="#0288d1" stroke-opacity=".13" stroke-width="1">
+                      <path d="M96 64H404"/><path d="M96 88H404"/><path d="M96 112H404"/>
+                    </g>
+                    <path d="M96 126H404" stroke="#0288d1" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>
+                    <g fill="#0288d1">
+                      <rect class="hs-bar" x="100" y="100" width="28" height="26" rx="5" opacity=".5"/>
+                      <rect class="hs-bar hs-b2" x="144" y="90" width="28" height="36" rx="5" opacity=".58"/>
+                      <rect class="hs-bar hs-b3" x="188" y="94" width="28" height="32" rx="5" opacity=".62"/>
+                      <rect class="hs-bar hs-b4" x="232" y="78" width="28" height="48" rx="5" opacity=".7"/>
+                      <rect class="hs-bar hs-b5" x="276" y="84" width="28" height="42" rx="5" opacity=".76"/>
+                      <rect class="hs-bar hs-b6" x="320" y="68" width="28" height="58" rx="5" opacity=".88"/>
+                      <rect class="hs-bar hs-b7" x="364" y="58" width="28" height="68" rx="5"/>
+                    </g>
+                    <path class="hs-trend" d="M114 96 L158 86 L202 90 L246 74 L290 80 L334 64 L378 51" stroke="#d97706" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    <circle class="hs-dot" cx="378" cy="51" r="5" fill="#b45309"/>
+                    <g class="hs-balance">
+                      <text class="hs-amt hs-a1" x="352" y="36" text-anchor="end">1,250</text>
+                      <text class="hs-amt hs-a2" x="352" y="36" text-anchor="end">2,180</text>
+                      <text class="hs-amt hs-a3" x="352" y="36" text-anchor="end">2,960</text>
+                      <text class="hs-amt hs-a4" x="352" y="36" text-anchor="end">3,740</text>
+                      <text class="hs-amt hs-a5" x="352" y="36" text-anchor="end">4,820</text>
+                      <circle class="hs-coin" cx="384" cy="27" r="18"/>
+                      <circle class="hs-coin-ring" cx="384" cy="27" r="14.5"/>
+                      <text class="hs-cur" x="384" y="32.5" text-anchor="middle">ج.م</text>
+                    </g>
+                  </svg>
+                </div>
               </div>
-              <div class="card-body">
+<div class="card-body">
                 <span class="card-cat">Flutter · Finance</span>
                 <h3>Hesabaty — Personal Finance App</h3>
                 <p>Arabic Flutter app for income, expense and budget tracking, published on Google Play. Fully offline, with a financial dashboard, search and filters, monthly summaries, and light / dark / auto themes. I handled the full release: signing, versioning and store submission.</p>
@@ -766,15 +874,38 @@
             <article class="card reveal" data-cat="flutter" data-delay="1">
               <div class="card-visual cv-flutter">
                 <span class="badge"><span class="dot"></span>Used daily</span>
-                <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                  <rect x="22" y="24" width="76" height="76" rx="10" stroke="#0288d1" stroke-width="3.5"/>
-                  <path d="M22 44 H98" stroke="#0288d1" stroke-width="3.5"/>
-                  <path d="M38 16 V30 M82 16 V30" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
-                  <g fill="#0288d1"><rect x="33" y="55" width="12" height="10" rx="2.5" opacity=".9"/><rect x="54" y="55" width="12" height="10" rx="2.5" opacity=".45"/><rect x="75" y="55" width="12" height="10" rx="2.5" opacity=".45"/><rect x="33" y="74" width="12" height="10" rx="2.5" opacity=".45"/><rect x="54" y="74" width="12" height="10" rx="2.5" opacity=".9"/><rect x="75" y="74" width="12" height="10" rx="2.5" opacity=".45"/></g>
-                  <path d="M57 58.5 l2.4 2.4 L64 56" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,1)"/>
-                </svg>
+                <div class="fx-scene" aria-hidden="true">
+                  <svg viewBox="0 0 500 148" preserveAspectRatio="xMidYMid slice" role="presentation" focusable="false">
+                    <g stroke="#b45309" stroke-width="4" stroke-linecap="round">
+                      <path d="M140 16v18"/><path d="M360 16v18"/>
+                    </g>
+                    <rect x="96" y="30" width="308" height="98" rx="12" fill="none" stroke="#0288d1" stroke-opacity=".45" stroke-width="2.5"/>
+                    <path d="M96 60H404" stroke="#0288d1" stroke-opacity=".45" stroke-width="2.5"/>
+                    <g fill="#0288d1" opacity=".5">
+                      <rect x="112" y="41" width="26" height="8" rx="4"/>
+                      <rect x="186" y="41" width="26" height="8" rx="4"/>
+                      <rect x="260" y="41" width="26" height="8" rx="4"/>
+                      <rect x="334" y="41" width="26" height="8" rx="4"/>
+                    </g>
+                    <g fill="#0288d1">
+                      <rect class="cs-cell" x="110" y="70" width="58" height="16" rx="4"/>
+                      <rect class="cs-cell cs-c2" x="184" y="70" width="58" height="16" rx="4"/>
+                      <rect class="cs-cell cs-c3" x="258" y="70" width="58" height="16" rx="4"/>
+                      <rect class="cs-cell cs-c4" x="332" y="70" width="58" height="16" rx="4"/>
+                      <rect class="cs-cell cs-c5" x="110" y="94" width="58" height="16" rx="4"/>
+                      <rect class="cs-cell cs-c6" x="184" y="94" width="58" height="16" rx="4"/>
+                      <rect class="cs-cell cs-c7" x="258" y="94" width="58" height="16" rx="4"/>
+                      <rect class="cs-cell cs-c8" x="332" y="94" width="58" height="16" rx="4"/>
+                      <rect class="cs-cell cs-c9" x="110" y="116" width="58" height="10" rx="4"/>
+                      <rect class="cs-cell cs-c10" x="184" y="116" width="58" height="10" rx="4"/>
+                      <rect class="cs-cell cs-c11" x="258" y="116" width="58" height="10" rx="4"/>
+                      <rect class="cs-cell cs-c12" x="332" y="116" width="58" height="10" rx="4"/>
+                    </g>
+                    <rect class="cs-sweep" x="110" y="30" width="58" height="98" rx="10" fill="#38b6f6" opacity="0"/>
+                  </svg>
+                </div>
               </div>
-              <div class="card-body">
+<div class="card-body">
                 <span class="card-cat">Product &amp; Delivery · Web App</span>
                 <h3>Church Services Schedule</h3>
                 <p>An Arabic RTL web app showing the services and activities of three churches in one daily timetable, with filters by church and date, a searchable activities list, and a services directory. It is used daily by the three churches.</p>
@@ -803,16 +934,29 @@
             <!-- Weather -->
             <article class="card reveal" data-cat="flutter">
               <div class="card-visual cv-flutter">
-                <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                  <g class="sun-spin" stroke="#d97706" stroke-width="3.5" stroke-linecap="round">
-                    <path d="M38 12v6M38 50v6M12 34h6M58 34h6M20 16l4 4M52 48l4 4M56 16l-4 4M24 48l-4 4"/>
-                  </g>
-                  <circle cx="38" cy="34" r="11" fill="#f59e0b"/>
-                  <path d="M38 84 a14 14 0 1 1 4-27.7 A17 17 0 0 1 74 62 a11.5 11.5 0 0 1 -2 22 Z" fill="#0288d1" opacity=".85" transform="translate(6,4)"/>
-                  <g stroke="#0288d1" stroke-width="3" stroke-linecap="round" opacity=".6"><path d="M44 100l-2.5 6M62 100l-2.5 6M80 100l-2.5 6"/></g>
-                </svg>
+                <div class="fx-scene" aria-hidden="true">
+                  <svg viewBox="0 0 500 148" preserveAspectRatio="xMidYMid slice" role="presentation" focusable="false">
+                    <path d="M92 130H408" stroke="#0288d1" stroke-opacity=".18" stroke-width="2" stroke-linecap="round"/>
+                    <g class="wf-rays" stroke="#d97706" stroke-width="3.5" stroke-linecap="round" opacity=".9">
+                      <path d="M128 27v-11M128 73v11M105 50H94M151 50h11M110 32l-7-7M146 32l7-7M110 68l-7 7M146 68l7 7"/>
+                    </g>
+                    <circle cx="128" cy="50" r="17" fill="#f59e0b"/>
+                    <g transform="translate(-32,0)">
+                      <g class="wf-cloud">
+                        <path d="M258 92a23 23 0 0 1 3-45.4A27 27 0 0 1 314 54a19 19 0 0 1-3 38Z" fill="#0288d1" opacity=".82"/>
+                      </g>
+                    </g>
+                    <g stroke="#0277bd" stroke-width="3.6" stroke-linecap="round" opacity=".9">
+                      <path class="wf-drop" d="M230 104l-3 10"/>
+                      <path class="wf-drop wf-d2" d="M256 104l-3 10"/>
+                      <path class="wf-drop wf-d3" d="M282 104l-3 10"/>
+                      <path class="wf-drop wf-d4" d="M308 104l-3 10"/>
+                      <path class="wf-drop wf-d5" d="M334 104l-3 10"/>
+                    </g>
+                  </svg>
+                </div>
               </div>
-              <div class="card-body">
+<div class="card-body">
                 <span class="card-cat">Flutter · API</span>
                 <h3>Weather Forecast App</h3>
                 <p>WeatherAPI integration with Dio, all state managed through Bloc/Cubit with proper loading, error and empty states. Current conditions plus a 3-day forecast in a clean, responsive UI.</p>
@@ -829,16 +973,33 @@
             <!-- NadFly -->
             <article class="card reveal" data-cat="flutter" data-delay="1">
               <div class="card-visual cv-flutter">
-                <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                  <rect x="36" y="14" width="48" height="92" rx="10" stroke="#0288d1" stroke-width="3.5"/>
-                  <circle cx="48" cy="30" r="4.5" fill="#0288d1"/>
-                  <path d="M56 30h16" stroke="#0288d1" stroke-width="3" stroke-linecap="round" opacity=".55"/>
-                  <rect x="44" y="42" width="32" height="20" rx="4" fill="#0288d1" opacity=".28"/>
-                  <g class="bell-ring"><path d="M50 74.5c1.6 1.4 3.2 1.4 4.8 0l.2-.2c1.2-1.1 3-1.1 4.2 0 1.1 1 1.1 2.7 0 3.8L52 84.4l-7.2-6.3c-1.1-1.1-1.1-2.8 0-3.8 1.2-1.1 3-1.1 4.2 0l.2.2Z" fill="#e05252" transform="translate(7.5,-3) scale(0.92)"/></g>
-                  <path d="M44 92h13M66 92h10" stroke="#0288d1" stroke-width="3" stroke-linecap="round" opacity=".55"/>
-                </svg>
+                <div class="fx-scene" aria-hidden="true">
+                  <svg viewBox="0 0 500 148" preserveAspectRatio="xMidYMid slice" role="presentation" focusable="false">
+                    <g transform="translate(10,0)">
+                    <circle cx="86" cy="46" r="11" fill="#0288d1" opacity=".22"/>
+                    <circle cx="86" cy="46" r="11" fill="none" stroke="#0288d1" stroke-width="2.5" opacity=".55"/>
+                    <g class="nf-bubble">
+                      <rect x="106" y="28" width="168" height="36" rx="16" fill="#0288d1" opacity=".85"/>
+                      <g fill="#f8fafc"><circle cx="134" cy="46" r="3.6"/><circle cx="152" cy="46" r="3.6"/><circle cx="170" cy="46" r="3.6"/></g>
+                    </g>
+                    <g class="nf-bubble nf-b2">
+                      <rect x="248" y="72" width="144" height="34" rx="15" fill="#0288d1" opacity=".42"/>
+                      <g fill="#0277bd"><rect x="266" y="84" width="88" height="4" rx="2"/><rect x="266" y="92" width="58" height="4" rx="2"/></g>
+                    </g>
+                    <g class="nf-bubble nf-b3">
+                      <rect x="118" y="110" width="140" height="30" rx="14" fill="#0288d1" opacity=".85"/>
+                      <g fill="#f8fafc"><rect x="136" y="123" width="70" height="4" rx="2"/><rect x="214" y="123" width="26" height="4" rx="2" opacity=".7"/></g>
+                    </g>
+                    <g transform="translate(390,58)">
+                      <g class="nf-heart">
+                        <path d="M0 9.6C0 9.6-11 3.4-11-3.2-11-7-8-9.6-4.6-9.6c2 0 3.7 1 4.6 2.6.9-1.6 2.6-2.6 4.6-2.6C8-9.6 11-7 11-3.2 11 3.4 0 9.6 0 9.6Z" fill="#e05252"/>
+                      </g>
+                    </g>
+                    </g>
+                  </svg>
+                </div>
               </div>
-              <div class="card-body">
+<div class="card-body">
                 <span class="card-cat">Flutter · Social</span>
                 <h3>NadFly — Social App</h3>
                 <p>Social media app with Firebase Authentication and Cloud Firestore: feeds, image posts, likes, comments, profiles and follow/unfollow — state managed with Provider and media handled through Cloudinary.</p>
@@ -856,18 +1017,28 @@
             <article class="card reveal" data-cat="embedded">
               <div class="card-visual cv-embed">
                 <span class="badge amber"><span class="dot"></span>Graduation project</span>
-                <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                  <circle cx="60" cy="58" r="34" stroke="#d97706" stroke-width="2.5" opacity=".35"/>
-                  <circle cx="60" cy="58" r="21" stroke="#d97706" stroke-width="2" opacity=".5"/>
-                  <g class="track-box">
-                    <rect x="49" y="47" width="22" height="22" rx="3" stroke="#b45309" stroke-width="3.5"/>
-                    <circle cx="60" cy="58" r="3.4" fill="#b45309"/>
-                  </g>
-                  <path d="M60 10v14M60 92v14M12 58h14M94 58h14" stroke="#d97706" stroke-width="3" stroke-linecap="round" opacity=".7"/>
-                  <path d="M34 100 h52" stroke="currentColor" stroke-width="2.5" opacity=".2" stroke-linecap="round"/>
-                </svg>
+                <div class="fx-scene" aria-hidden="true">
+                  <svg viewBox="0 0 500 148" preserveAspectRatio="xMidYMid slice" role="presentation" focusable="false">
+                    <g stroke="#d97706" stroke-opacity=".16" stroke-width="1">
+                      <path d="M96 74H404"/><path d="M250 20v108"/>
+                    </g>
+                    <g stroke="#d97706" stroke-width="3" stroke-linecap="round" opacity=".7" fill="none">
+                      <path d="M96 42V26h16"/><path d="M404 42V26h-16"/><path d="M96 106v16h16"/><path d="M404 106v16h-16"/>
+                    </g>
+                    <g transform="translate(250,74)">
+                      <g class="ot-track">
+                        <g class="ot-box" stroke="#b45309" stroke-width="3.5" stroke-linecap="round" fill="none">
+                          <path d="M-30 -30h14M-30 -30v14"/><path d="M30 -30h-14M30 -30v14"/>
+                          <path d="M-30 30h14M-30 30v-14"/><path d="M30 30h-14M30 30v-14"/>
+                        </g>
+                        <rect x="-14" y="-14" width="28" height="28" rx="7" fill="#d97706" opacity=".9"/>
+                        <circle cx="0" cy="0" r="3.4" fill="#f8fafc" opacity=".95"/>
+                      </g>
+                    </g>
+                  </svg>
+                </div>
               </div>
-              <div class="card-body">
+<div class="card-body">
                 <span class="card-cat embed">Embedded · Firmware</span>
                 <h3>Object Tracking System</h3>
                 <p>Motorized camera-tracking system: Embedded C firmware on a PIC18F4550 with timer interrupts and PWM driving 2 motor axes, a custom MOSFET driver board, and USB HID host communication with 16-byte packets.</p>
@@ -884,17 +1055,31 @@
             <!-- Mine Detector -->
             <article class="card reveal" data-cat="embedded" data-delay="1">
               <div class="card-visual cv-embed">
-                <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                  <circle cx="60" cy="60" r="42" stroke="#d97706" stroke-width="2.5" opacity=".3"/>
-                  <circle cx="60" cy="60" r="27" stroke="#d97706" stroke-width="2" opacity=".45"/>
-                  <circle cx="60" cy="60" r="12" stroke="#d97706" stroke-width="2" opacity=".6"/>
-                  <g class="radar-sweep"><path d="M60 60 L60 18 A42 42 0 0 1 96 38 Z" fill="#d97706" opacity=".28"/><path d="M60 60 L60 18" stroke="#b45309" stroke-width="3" stroke-linecap="round"/></g>
-                  <circle cx="60" cy="60" r="4" fill="#b45309"/>
-                  <circle cx="82" cy="76" r="4" fill="#e05252"/>
-                  <circle cx="40" cy="42" r="3" fill="#d97706" opacity=".8"/>
-                </svg>
+                <div class="fx-scene" aria-hidden="true">
+                  <svg viewBox="0 0 500 148" preserveAspectRatio="xMidYMid slice" role="presentation" focusable="false">
+                    <g fill="none" stroke="#d97706" stroke-width="1.8" opacity=".38">
+                      <circle cx="250" cy="76" r="28"/><circle cx="250" cy="76" r="46"/><circle cx="250" cy="76" r="66"/>
+                    </g>
+                    <g stroke="#d97706" stroke-width="1.4" opacity=".22">
+                      <path d="M250 10v132"/><path d="M184 76h132"/>
+                    </g>
+                    <g class="md-sweep">
+                      <path d="M250 76 L250 10 A66 66 0 0 1 296.7 29.3 Z" fill="#d97706" opacity=".3"/>
+                      <path d="M250 76 L250 10" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+                    </g>
+                    <circle cx="250" cy="76" r="4.5" fill="#b45309"/>
+                    <g transform="translate(286.8,39.2)">
+                      <circle class="md-ping" r="7" fill="none" stroke="#e05252" stroke-width="2"/>
+                      <circle class="md-ping md-p2" r="7" fill="none" stroke="#e05252" stroke-width="2"/>
+                      <g class="md-blip">
+                        <circle r="4.5" fill="#e05252"/>
+                        <circle r="10" fill="none" stroke="#e05252" stroke-width="1.5" opacity=".5"/>
+                      </g>
+                    </g>
+                  </svg>
+                </div>
               </div>
-              <div class="card-body">
+<div class="card-body">
                 <span class="card-cat embed">Embedded · Robotics</span>
                 <h3>Mine Detector Robot</h3>
                 <p>AVR-based robot prototype integrating ultrasonic sensors, DC motors, a servo, LCD and buzzer for automatic scanning and stop/alert behavior — with UART/USART communication and both manual and automatic control modes.</p>
@@ -1154,6 +1339,20 @@
           }, { passive: true });
         } else {
           revealAll();
+        }
+
+        /* ---------- pause card scenes that are off screen ----------
+           Six looping scenes would otherwise animate for the whole visit.
+           The observer's first callback also sets the state for cards that
+           start off screen, and a browser without it simply never pauses. */
+        var scenes = Array.prototype.slice.call(document.querySelectorAll(".fx-scene"));
+        if ("IntersectionObserver" in window && scenes.length) {
+          var sc = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              e.target.classList.toggle("fx-idle", !e.isIntersecting);
+            });
+          }, { rootMargin: "120px 0px" });
+          scenes.forEach(function (el) { sc.observe(el); });
         }
 
         /* ---------- animated counters ---------- */
